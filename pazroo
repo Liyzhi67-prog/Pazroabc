@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pazroabc — Every Second Counts</title>
+<meta name="description" content="VDOT-based running race predictions and training paces, calibrated to the second.">
+<style>
+/* ════════════════════════════════════════════════════════════════════
+   pazroabc — Apple-inspired design system
+   Single blue accent · SF Pro typography · whitespace as pedestal
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-warm: #fbfbfd;
+
+  --fg: #1d1d1f;
+  --fg-2: #424245;
+  --muted: #6e6e73;
+  --meta: #86868b;
+
+  --border: #d2d2d7;
+  --border-soft: #e8e8ed;
+
+  --accent: #0071e3;
+  --accent-on: #ffffff;
+  --accent-hover: #0077ed;
+  --accent-active: #0066cc;
+
+  --font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 56px;
+  --text-4xl: 80px;
+
+  --leading-body: 1.47;
+  --leading-tight: 1.05;
+  --tracking-display: -0.015em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --section-y: 100px;
+  --section-y-tablet: 64px;
+  --section-y-phone: 40px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 980px;
+
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.08);
+
+  --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 65%);
+
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --ease-standard: cubic-bezier(0.28, 0, 0.22, 1);
+
+  --container-max: 1024px;
+  --container-wide: 1440px;
+}
+
+/* ── Reset ───────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.374px;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input { font-family: inherit; }
+
+/* ── Container ───────────────────────────────────────── */
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+.container-wide {
+  max-width: var(--container-wide);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+/* ════════════════════════════════════════════════════════
+   NAV — frosted glass, sticky
+   ════════════════════════════════════════════════════════ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-soft);
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+.nav-inner {
+  max-width: var(--container-wide);
+  margin: 0 auto;
+  padding: 0 22px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  color: var(--fg);
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+.nav-link {
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  transition: color var(--motion-fast) var(--ease-standard);
+  letter-spacing: -0.224px;
+}
+.nav-link:hover { color: var(--fg); }
+
+/* ════════════════════════════════════════════════════════
+   BUTTONS
+   ════════════════════════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  transition: background var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+  letter-spacing: -0.374px;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.95); background: var(--accent-active); }
+.btn-primary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1;
+  padding: 12px 24px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  transition: background var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+  letter-spacing: -0.374px;
+}
+.btn-secondary:hover { background: rgba(0, 113, 227, 0.05); }
+.btn-secondary:active { transform: scale(0.95); }
+.btn-secondary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* ════════════════════════════════════════════════════════
+   HERO
+   ════════════════════════════════════════════════════════ */
+.hero {
+  background: var(--bg);
+  padding: 120px 0 100px;
+  text-align: center;
+}
+.hero-brand {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-6);
+  text-transform: lowercase;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--fg);
+  margin-bottom: var(--space-6);
+}
+.hero-tagline {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: 0.196px;
+  color: var(--fg-2);
+  max-width: 640px;
+  margin: 0 auto var(--space-12);
+}
+.hero-cta {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hero-explainer {
+  margin-top: 80px;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero-explainer p {
+  font-size: var(--text-base);
+  color: var(--muted);
+  line-height: 1.6;
+}
+.hero-explainer strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ════════════════════════════════════════════════════════
+   SECTION HEADERS
+   ════════════════════════════════════════════════════════ */
+.section-label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.224px;
+  text-transform: uppercase;
+  margin-bottom: var(--space-3);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--fg);
+  margin-bottom: var(--space-4);
+}
+.section-subtitle {
+  font-size: var(--text-xl);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 600px;
+  margin-bottom: var(--space-12);
+}
+
+/* ════════════════════════════════════════════════════════
+   CALCULATOR
+   ════════════════════════════════════════════════════════ */
+.calculator {
+  background: var(--surface);
+  padding: var(--section-y) 0;
+}
+.calculator-card {
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  box-shadow: var(--elev-raised);
+}
+.calculator-input-area {
+  margin-bottom: 48px;
+}
+.input-group { margin-bottom: var(--space-8); }
+.input-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: var(--space-3);
+  letter-spacing: -0.224px;
+}
+
+/* Distance chips */
+.distance-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  font-weight: 400;
+  letter-spacing: -0.224px;
+  transition: all var(--motion-fast) var(--ease-standard);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--fg-2); }
+.chip.active {
+  background: var(--fg);
+  color: #fff;
+  border-color: var(--fg);
+}
+.chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Time inputs */
+.time-inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.time-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.time-field input {
+  width: 80px;
+  height: 56px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--fg);
+  background: var(--surface-warm);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              box-shadow var(--motion-fast) var(--ease-standard);
+  -moz-appearance: textfield;
+}
+.time-field input::-webkit-outer-spin-button,
+.time-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.time-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.time-field label {
+  font-size: var(--text-xs);
+  color: var(--meta);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.time-sep {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--meta);
+  padding-bottom: 20px;
+}
+
+/* VDOT result */
+.vdot-result {
+  text-align: center;
+  padding: 48px 0;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 48px;
+}
+.vdot-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: var(--space-3);
+}
+.vdot-number {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+}
+.vdot-desc {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-top: var(--space-3);
+}
+
+/* Predicted times grid */
+.predictions-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.224px;
+  margin-bottom: var(--space-6);
+  text-transform: uppercase;
+}
+.predictions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+}
+.pred-card {
+  background: var(--surface-warm);
+  border-radius: var(--radius-md);
+  padding: 24px var(--space-4);
+  text-align: center;
+  transition: transform var(--motion-base) var(--ease-standard),
+              box-shadow var(--motion-base) var(--ease-standard);
+}
+.pred-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elev-raised);
+}
+.pred-card.highlight {
+  background: var(--fg);
+}
+.pred-card.highlight .pred-distance { color: rgba(255,255,255,0.7); }
+.pred-card.highlight .pred-time { color: #fff; }
+.pred-card.highlight .pred-pace { color: rgba(255,255,255,0.5); }
+
+.pred-distance {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: -0.224px;
+  margin-bottom: var(--space-2);
+}
+.pred-time {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+.pred-pace {
+  font-size: var(--text-xs);
+  color: var(--meta);
+  letter-spacing: -0.12px;
+}
+
+/* ════════════════════════════════════════════════════════
+   TRAINING PACES
+   ════════════════════════════════════════════════════════ */
+.paces {
+  background: var(--bg);
+  padding: var(--section-y) 0;
+}
+.paces-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-3);
+}
+.pace-card {
+  background: var(--surface-warm);
+  border-radius: var(--radius-lg);
+  padding: 32px var(--space-6);
+  transition: transform var(--motion-base) var(--ease-standard),
+              box-shadow var(--motion-base) var(--ease-standard);
+}
+.pace-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--elev-raised);
+}
+.pace-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-on);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin-bottom: var(--space-4);
+}
+.pace-name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.4px;
+  margin-bottom: var(--space-3);
+}
+.pace-value {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+.pace-unit {
+  font-size: var(--text-xs);
+  color: var(--meta);
+  margin-bottom: var(--space-4);
+}
+.pace-desc {
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+}
+
+/* ════════════════════════════════════════════════════════
+   TRAINING PLANS (dark section)
+   ════════════════════════════════════════════════════════ */
+.plans {
+  background: #1d1d1f;
+  padding: var(--section-y) 0;
+  color: #fff;
+}
+.plans .section-label { color: #2997ff; }
+.plans .section-title { color: #fff; }
+.plans .section-subtitle { color: rgba(255,255,255,0.7); }
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+.plan-card {
+  background: #2a2a2c;
+  border-radius: var(--radius-lg);
+  padding: 36px var(--space-6);
+  transition: transform var(--motion-base) var(--ease-standard),
+              background var(--motion-base) var(--ease-standard);
+}
+.plan-card:hover {
+  transform: translateY(-4px);
+  background: #303032;
+}
+.plan-header {
+  margin-bottom: var(--space-6);
+}
+.plan-name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.374px;
+  margin-bottom: var(--space-2);
+}
+.plan-meta {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.plan-tag {
+  font-size: var(--text-xs);
+  color: rgba(255,255,255,0.6);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.08);
+  letter-spacing: -0.12px;
+}
+.plan-tag.accent {
+  background: rgba(41, 151, 255, 0.15);
+  color: #2997ff;
+}
+.plan-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plan-day {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  align-items: flex-start;
+}
+.plan-day:last-child { border-bottom: none; }
+.plan-day-name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  min-width: 36px;
+  padding-top: 2px;
+}
+.plan-day-label {
+  font-size: var(--text-sm);
+  color: rgba(255,255,255,0.85);
+  line-height: 1.43;
+  letter-spacing: -0.224px;
+}
+.plan-day.key .plan-day-label { color: #2997ff; font-weight: 500; }
+.plan-day.rest .plan-day-label { color: rgba(255,255,255,0.4); }
+
+/* ════════════════════════════════════════════════════════
+   FOOTER
+   ════════════════════════════════════════════════════════ */
+.footer {
+  background: var(--surface);
+  padding: 64px 0 40px;
+}
+.footer-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.374px;
+}
+.footer-text {
+  font-size: var(--text-xs);
+  color: var(--meta);
+  line-height: 1.5;
+  letter-spacing: -0.12px;
+  max-width: 500px;
+}
+.footer-bottom {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.footer-copy {
+  font-size: var(--text-xs);
+  color: var(--meta);
+  letter-spacing: -0.12px;
+}
+.footer-links {
+  display: flex;
+  gap: var(--space-4);
+}
+.footer-links a {
+  font-size: var(--text-xs);
+  color: var(--accent);
+  letter-spacing: -0.12px;
+}
+
+/* ════════════════════════════════════════════════════════
+   ANIMATIONS
+   ════════════════════════════════════════════════════════ */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { opacity: 0; animation: riseIn 0.7s var(--ease-standard) forwards; }
+.rise-1 { animation-delay: 0.05s; }
+.rise-2 { animation-delay: 0.18s; }
+.rise-3 { animation-delay: 0.31s; }
+.rise-4 { animation-delay: 0.44s; }
+.rise-5 { animation-delay: 0.57s; }
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s var(--ease-standard), transform 0.7s var(--ease-standard);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════ */
+@media (max-width: 1068px) {
+  .hero h1 { font-size: var(--text-3xl); }
+  .predictions-grid { grid-template-columns: repeat(3, 1fr); }
+  .paces-grid { grid-template-columns: repeat(3, 1fr); }
+  .plans-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 833px) {
+  .nav-links { gap: 20px; }
+  .nav-links .nav-link { display: none; }
+  .nav-links .nav-link.cta { display: inline-flex; }
+
+  .hero { padding: 80px 0 64px; }
+  .hero h1 { font-size: var(--text-2xl); }
+  .hero-tagline { font-size: var(--text-lg); }
+  .hero-explainer { margin-top: 48px; }
+
+  .calculator { padding: var(--section-y-tablet) 0; }
+  .calculator-card { padding: 32px 24px; }
+  .vdot-number { font-size: 72px; }
+
+  .predictions-grid { grid-template-columns: repeat(2, 1fr); }
+  .paces-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .paces, .plans { padding: var(--section-y-tablet) 0; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: var(--text-xl); }
+  .hero-tagline { font-size: var(--text-base); }
+  .hero-cta { flex-direction: column; align-items: stretch; }
+  .hero-cta .btn-primary, .hero-cta .btn-secondary { width: 100%; }
+
+  .calculator-card { padding: 24px 16px; }
+  .vdot-number { font-size: 56px; }
+  .time-field input { width: 64px; height: 48px; font-size: var(--text-xl); }
+
+  .predictions-grid { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .pred-card { padding: var(--space-4) var(--space-3); }
+  .pred-time { font-size: var(--text-lg); }
+
+  .paces-grid { grid-template-columns: 1fr; }
+
+  .paces, .plans, .calculator { padding: var(--section-y-phone) 0; }
+  .pace-card { padding: 24px; }
+  .plan-card { padding: 24px; }
+}
+
+/* ── Reduced motion ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .rise { opacity: 1; transform: none; animation: none; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     NAV
+     ════════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-brand">pazroabc</a>
+    <div class="nav-links">
+      <a href="#calculator" class="nav-link">VDOT</a>
+      <a href="#paces" class="nav-link">Paces</a>
+      <a href="#plans" class="nav-link">Plans</a>
+      <a href="#calculator" class="nav-link cta btn-primary" style="padding:8px 18px;font-size:14px;">Calculate</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════
+     HERO
+     ════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-brand rise rise-1">pazroabc</div>
+    <h1 class="rise rise-2">Every second<br>counts.</h1>
+    <p class="hero-tagline rise rise-3">
+      VDOT-based race predictions and training paces<br>— calibrated to the second.
+    </p>
+    <div class="hero-cta rise rise-4">
+      <a href="#calculator" class="btn-primary">Calculate VDOT</a>
+      <a href="#plans" class="btn-secondary">View Plans</a>
+    </div>
+    <div class="hero-explainer rise rise-5">
+      <p>
+        <strong>VDOT</strong> is a single number that captures your running fitness.
+        Developed by legendary coach Jack Daniels, it translates one race result into
+        predicted times for every distance — and precise training paces for every run.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     VDOT CALCULATOR
+     ════════════════════════════════════════════════════════ -->
+<section class="calculator" id="calculator">
+  <div class="container reveal">
+    <div class="section-label">VDOT Calculator</div>
+    <h2 class="section-title">One race. Every prediction.</h2>
+    <p class="section-subtitle">
+      Enter a recent race result. Get your VDOT, predicted times for all distances,
+      and training paces — each precise to the second.
+    </p>
+
+    <div class="calculator-card">
+      <!-- Input area -->
+      <div class="calculator-input-area">
+        <div class="input-group">
+          <label class="input-label" for="dist-chips">Race Distance</label>
+          <div class="distance-chips" id="dist-chips" role="radiogroup" aria-label="Race distance">
+            <button class="chip" data-dist="800" role="radio" aria-checked="false">800m</button>
+            <button class="chip" data-dist="1500" role="radio" aria-checked="false">1500m</button>
+            <button class="chip" data-dist="1609.344" role="radio" aria-checked="false">1 Mile</button>
+            <button class="chip active" data-dist="5000" role="radio" aria-checked="true">5K</button>
+            <button class="chip" data-dist="10000" role="radio" aria-checked="false">10K</button>
+            <button class="chip" data-dist="21097.5" role="radio" aria-checked="false">Half</button>
+            <button class="chip" data-dist="42195" role="radio" aria-checked="false">Marathon</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Race Time</label>
+          <div class="time-inputs">
+            <div class="time-field">
+              <input type="number" id="input-h" min="0" max="23" value="0" inputmode="numeric" aria-label="Hours">
+              <label for="input-h">hours</label>
+            </div>
+            <span class="time-sep">:</span>
+            <div class="time-field">
+              <input type="number" id="input-m" min="0" max="59" value="20" inputmode="numeric" aria-label="Minutes">
+              <label for="input-m">min</label>
+            </div>
+            <span class="time-sep">:</span>
+            <div class="time-field">
+              <input type="number" id="input-s" min="0" max="59" value="0" inputmode="numeric" aria-label="Seconds">
+              <label for="input-s">sec</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VDOT result -->
+      <div class="vdot-result">
+        <div class="vdot-label">Your VDOT</div>
+        <div class="vdot-number" id="vdot-display">50</div>
+        <div class="vdot-desc" id="vdot-desc">Based on 5K in 20:00</div>
+      </div>
+
+      <!-- Predicted times -->
+      <div class="predictions-title">Equivalent Race Times</div>
+      <div class="predictions-grid" id="predictions-grid">
+        <!-- generated by JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     TRAINING PACES
+     ════════════════════════════════════════════════════════ -->
+<section class="paces" id="paces">
+  <div class="container reveal">
+    <div class="section-label">Training Paces</div>
+    <h2 class="section-title">Five zones. One VDOT.</h2>
+    <p class="section-subtitle">
+      Every workout has a purpose. These paces ensure each run hits the right
+      physiological system — no guesswork.
+    </p>
+
+    <div class="paces-grid" id="paces-grid">
+      <!-- generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     TRAINING PLANS
+     ════════════════════════════════════════════════════════ -->
+<section class="plans" id="plans">
+  <div class="container reveal">
+    <div class="section-label">Training Plans</div>
+    <h2 class="section-title">Structured weeks.<br>Faster results.</h2>
+    <p class="section-subtitle">
+      Pick the plan that matches your VDOT. Each week balances stress and recovery
+      using the Daniels framework.
+    </p>
+
+    <div class="plans-grid" id="plans-grid">
+      <!-- generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">pazroabc</div>
+    <p class="footer-text">
+      VDOT predictions are based on the Daniels Running Formula by Jack Daniels.
+      Predicted times are calculated iteratively to second-level precision.
+      Always listen to your body — no formula replaces feel and recovery.
+    </p>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 pazroabc. Run smart.</span>
+      <div class="footer-links">
+        <a href="#calculator">VDOT</a>
+        <a href="#paces">Paces</a>
+        <a href="#plans">Plans</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   pazroabc — VDOT Engine
+   Daniels Running Formula, iterative solver
+   ════════════════════════════════════════════════════════ */
+
+// ── Race distances ────────────────────────────────────
+const DISTANCES = [
+  { id: '800m',     label: '800m',          meters: 800      },
+  { id: '1500m',    label: '1500m',         meters: 1500     },
+  { id: 'mile',     label: '1 Mile',        meters: 1609.344 },
+  { id: '5k',       label: '5K',            meters: 5000     },
+  { id: '10k',      label: '10K',           meters: 10000    },
+  { id: 'half',     label: 'Half Marathon', meters: 21097.5  },
+  { id: 'marathon', label: 'Marathon',      meters: 42195    },
+];
+
+// ── Training paces ────────────────────────────────────
+const TRAINING_PACES = [
+  { id: 'e', label: 'Easy',        short: 'E', fraction: 0.70, desc: 'Builds aerobic base. Conversational, comfortable effort.' },
+  { id: 'm', label: 'Marathon',    short: 'M', fraction: 0.80, desc: 'Marathon race pace. Improves endurance at sustained effort.' },
+  { id: 't', label: 'Threshold',   short: 'T', fraction: 0.88, desc: 'Comfortably hard. Raises lactate threshold. ~1-hour race effort.' },
+  { id: 'i', label: 'Interval',    short: 'I', fraction: 0.97, desc: 'Hard intervals. Maximizes VO₂max. 3–5 min efforts.' },
+  { id: 'r', label: 'Repetition',  short: 'R', fraction: 1.05, desc: 'Very fast reps. Develops speed and running economy.' },
+];
+
+// ── Training plans ────────────────────────────────────
+const PLANS = [
+  {
+    name: 'Foundation',
+    tags: ['VDOT 30–42', 'Beginner', '4 days/week'],
+    days: [
+      { day: 'Mon', type: 'rest',      label: 'Rest' },
+      { day: 'Tue', type: 'easy',      label: 'Easy 30 min + 4×100m strides' },
+      { day: 'Wed', type: 'easy',      label: 'Easy 40 min' },
+      { day: 'Thu', type: 'key',       label: '3 × 1 mile @ T pace (2 min jog)' },
+      { day: 'Fri', type: 'rest',      label: 'Rest' },
+      { day: 'Sat', type: 'easy',      label: 'Easy 45 min' },
+      { day: 'Sun', type: 'long',      label: 'Long run 60–75 min @ E pace' },
+    ],
+  },
+  {
+    name: 'Performance',
+    tags: ['VDOT 42–55', 'Intermediate', '5 days/week'],
+    days: [
+      { day: 'Mon', type: 'easy',      label: 'Easy 40 min' },
+      { day: 'Tue', type: 'key',       label: '6 × 800m @ I pace (400m jog)' },
+      { day: 'Wed', type: 'easy',      label: 'Easy 45 min' },
+      { day: 'Thu', type: 'key',       label: '4 × 2 km @ T pace (2 min jog)' },
+      { day: 'Fri', type: 'rest',      label: 'Rest' },
+      { day: 'Sat', type: 'easy',      label: 'Easy 60 min + 6×100m strides' },
+      { day: 'Sun', type: 'long',      label: 'Long run 90–120 min @ E pace' },
+    ],
+  },
+  {
+    name: 'Race',
+    tags: ['VDOT 55+', 'Advanced', '6 days/week'],
+    days: [
+      { day: 'Mon', type: 'easy',      label: 'Easy 45 min' },
+      { day: 'Tue', type: 'key',       label: '5 × 1000m @ I pace (400m jog)' },
+      { day: 'Wed', type: 'easy',      label: 'Easy 60 min' },
+      { day: 'Thu', type: 'key',       label: '3 × 3 km @ T pace (3 min jog)' },
+      { day: 'Fri', type: 'easy',      label: 'Easy 40 min + 6×200m @ R pace' },
+      { day: 'Sat', type: 'easy',      label: 'Easy 60 min' },
+      { day: 'Sun', type: 'long',      label: 'Long run 120–150 min, last 30 min @ M' },
+    ],
+  },
+];
+
+// ── VDOT core math ────────────────────────────────────
+
+/**
+ * Calculate VDOT from a race performance.
+ * @param {number} distanceM - race distance in meters
+ * @param {number} timeSec - finish time in seconds
+ * @returns {number} VDOT value
+ */
+function calcVDOT(distanceM, timeSec) {
+  const t = timeSec / 60;          // minutes
+  if (t <= 0) return 0;
+  const v = distanceM / t;          // m/min
+  const VO2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+  const pct = 0.29895575 * Math.exp(-0.1932605 * t)
+            + 0.1894396  * Math.exp(-0.012778 * t)
+            + 0.8;
+  return VO2 / pct;
+}
+
+/**
+ * Predict race time for a given distance at a given VDOT.
+ * Uses bisection — converges to sub-second precision.
+ * @param {number} distanceM - target distance in meters
+ * @param {number} vdot - VDOT value
+ * @returns {number} predicted time in seconds
+ */
+function predictTime(distanceM, vdot) {
+  if (vdot <= 0) return 0;
+  let lo = 0.1, hi = 1000;   // minutes range
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    const v = distanceM / mid;
+    const VO2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+    const pct = 0.29895575 * Math.exp(-0.1932605 * mid)
+              + 0.1894396  * Math.exp(-0.012778 * mid)
+              + 0.8;
+    const calcV = VO2 / pct;
+    if (Math.abs(calcV - vdot) < 0.00001) return mid * 60;
+    if (calcV < vdot) hi = mid;   // need faster → lower time
+    else lo = mid;
+  }
+  return ((lo + hi) / 2) * 60;
+}
+
+/**
+ * Calculate training pace (sec/km) from VDOT at a given fraction.
+ * Solves the Daniels running-cost quadratic for velocity.
+ * @param {number} vdot
+ * @param {number} fraction - fraction of VDOT (0.70–1.05)
+ * @returns {number} pace in seconds per km
+ */
+function vdotToPace(vdot, fraction) {
+  const vo2 = vdot * fraction;
+  const a = 0.000104, b = 0.182258, c = -(vo2 + 4.60);
+  const disc = b * b - 4 * a * c;
+  if (disc < 0) return 0;
+  const v = (-b + Math.sqrt(disc)) / (2 * a);  // m/min
+  if (v <= 0) return 0;
+  return 60000 / v;  // sec/km
+}
+
+// ── Formatting ────────────────────────────────────────
+
+/**
+ * Format seconds as race time: M:SS, MM:SS, or H:MM:SS
+ */
+function formatTime(sec) {
+  sec = Math.round(sec);
+  if (sec <= 0) return '—';
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+/**
+ * Format pace seconds as M:SS
+ */
+function formatPace(secPerKm) {
+  const sec = Math.round(secPerKm);
+  if (sec <= 0) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+// ── UI State ──────────────────────────────────────────
+let selectedDist = 5000;    // meters
+let currentVdot = 0;
+
+// ── DOM refs ──────────────────────────────────────────
+const distChips = document.querySelectorAll('.chip');
+const inputH = document.getElementById('input-h');
+const inputM = document.getElementById('input-m');
+const inputS = document.getElementById('input-s');
+const vdotDisplay = document.getElementById('vdot-display');
+const vdotDesc = document.getElementById('vdot-desc');
+const predictionsGrid = document.getElementById('predictions-grid');
+const pacesGrid = document.getElementById('paces-grid');
+const plansGrid = document.getElementById('plans-grid');
+
+// ── Get input time in seconds ─────────────────────────
+function getInputTime() {
+  const h = parseInt(inputH.value) || 0;
+  const m = parseInt(inputM.value) || 0;
+  const s = parseInt(inputS.value) || 0;
+  return h * 3600 + m * 60 + s;
+}
+
+// ── Get selected distance label ───────────────────────
+function getDistLabel(meters) {
+  const d = DISTANCES.find(x => x.meters === meters);
+  return d ? d.label : '';
+}
+
+// ── Animate number ────────────────────────────────────
+function animateNumber(el, from, to, duration) {
+  if (Math.abs(from - to) < 0.1) {
+    el.textContent = to.toFixed(1);
+    return;
+  }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    el.textContent = to.toFixed(1);
+    return;
+  }
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);  // ease-out cubic
+    const val = from + (to - from) * eased;
+    el.textContent = val.toFixed(1);
+    if (progress < 1) requestAnimationFrame(frame);
+    else el.textContent = to.toFixed(1);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── Update results ────────────────────────────────────
+function updateResults() {
+  const timeSec = getInputTime();
+  if (timeSec <= 0) {
+    vdotDisplay.textContent = '—';
+    vdotDesc.textContent = 'Enter a race time';
+    return;
+  }
+
+  const vdot = calcVDOT(selectedDist, timeSec);
+  currentVdot = vdot;
+
+  // Animate VDOT number
+  const prev = parseFloat(vdotDisplay.textContent) || 0;
+  animateNumber(vdotDisplay, prev, vdot, 600);
+
+  // Update description
+  vdotDesc.textContent = 'Based on ' + getDistLabel(selectedDist) + ' in ' + formatTime(timeSec);
+
+  // Update predictions
+  renderPredictions(vdot);
+
+  // Update paces
+  renderPaces(vdot);
+}
+
+// ── Render predicted times ────────────────────────────
+function renderPredictions(vdot) {
+  predictionsGrid.innerHTML = '';
+  DISTANCES.forEach(d => {
+    const time = predictTime(d.meters, vdot);
+    const paceSec = time / (d.meters / 1000);  // sec/km
+    const card = document.createElement('div');
+    card.className = 'pred-card' + (d.meters === selectedDist ? ' highlight' : '');
+    card.innerHTML =
+      '<div class="pred-distance">' + d.label + '</div>' +
+      '<div class="pred-time">' + formatTime(time) + '</div>' +
+      '<div class="pred-pace">' + formatPace(paceSec) + ' /km</div>';
+    predictionsGrid.appendChild(card);
+  });
+}
+
+// ── Render training paces ─────────────────────────────
+function renderPaces(vdot) {
+  pacesGrid.innerHTML = '';
+  TRAINING_PACES.forEach(p => {
+    const paceSec = vdotToPace(vdot, p.fraction);
+    const card = document.createElement('div');
+    card.className = 'pace-card';
+    card.innerHTML =
+      '<div class="pace-badge">' + p.short + '</div>' +
+      '<div class="pace-name">' + p.label + '</div>' +
+      '<div class="pace-value">' + formatPace(paceSec) + '</div>' +
+      '<div class="pace-unit">min/km</div>' +
+      '<div class="pace-desc">' + p.desc + '</div>';
+    pacesGrid.appendChild(card);
+  });
+}
+
+// ── Render training plans ─────────────────────────────
+function renderPlans() {
+  plansGrid.innerHTML = '';
+  PLANS.forEach(plan => {
+    const scheduleHtml = plan.days.map(d => {
+      let typeClass = '';
+      if (d.type === 'key') typeClass = ' key';
+      else if (d.type === 'rest') typeClass = ' rest';
+      return (
+        '<div class="plan-day' + typeClass + '">' +
+          '<span class="plan-day-name">' + d.day + '</span>' +
+          '<span class="plan-day-label">' + d.label + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    const tagsHtml = plan.tags.map((t, i) =>
+      '<span class="plan-tag' + (i === 0 ? ' accent' : '') + '">' + t + '</span>'
+    ).join('');
+
+    const card = document.createElement('div');
+    card.className = 'plan-card';
+    card.innerHTML =
+      '<div class="plan-header">' +
+        '<div class="plan-name">' + plan.name + '</div>' +
+        '<div class="plan-meta">' + tagsHtml + '</div>' +
+      '</div>' +
+      '<div class="plan-schedule">' + scheduleHtml + '</div>';
+    plansGrid.appendChild(card);
+  });
+}
+
+// ── Event listeners ───────────────────────────────────
+
+// Distance chips
+distChips.forEach(chip => {
+  chip.addEventListener('click', () => {
+    distChips.forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-checked', 'false');
+    });
+    chip.classList.add('active');
+    chip.setAttribute('aria-checked', 'true');
+    selectedDist = parseFloat(chip.dataset.dist);
+    updateResults();
+  });
+});
+
+// Time inputs — real-time update with debounce
+let debounceTimer = null;
+function onTimeInput() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(updateResults, 150);
+}
+[inputH, inputM, inputS].forEach(inp => {
+  inp.addEventListener('input', onTimeInput);
+  inp.addEventListener('change', updateResults);
+});
+
+// ── Scroll reveal ─────────────────────────────────────
+function initScrollReveal() {
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+}
+
+// ── Initialize ────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderPlans();
+  updateResults();
+  initScrollReveal();
+});
+</script>
+
+<!-- Design Compliance
+  System: Apple (brand-inspiration/apple)
+  Surface: white → parchment → white → near-black → parchment
+  Accent: #0071e3 (single blue)
+  Typography: SF Pro Display (headlines, -0.015em tracking) / SF Pro Text (body, 17px)
+  Radius: 18px cards · 980px pills · 8px utility
+  Elevation: 0 12px 32px rgba(0,0,0,0.08) on raised cards only
+  Motion: cubic-bezier(0.28,0,0.22,1) · 220ms base · riseIn entrance · reduced-motion safe
+  Accessibility: WCAG 2.2 AA target · focus-visible · aria-checked radiogroup · labels on all inputs
+  VDOT engine: Daniels Running Formula · bisection solver (200 iters, <0.00001 tolerance) · second-precision
+-->
+</body>
+</html>
